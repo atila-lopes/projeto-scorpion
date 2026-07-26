@@ -28,3 +28,9 @@ Thumbs.db
 
 *.wbproj
 worlds/*.jpg
+
+#--------------------------------------
+# Arquivos de Rotas
+#--------------------------------------
+
+data/rotas/*.json

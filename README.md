@@ -1,80 +1,110 @@
 # Scorpion
 
-Sistema de controle remoto de um robô móvel no simulador Webots por meio de uma interface web.
+Sistema de teleoperação de um robô diferencial no simulador Webots por meio de uma interface web, permitindo controle manual, gerenciamento de rotas e acesso remoto pela Internet.
 
 ---
 
-## Descrição
+# Descrição
 
-O **Scorpion** é um projeto desenvolvido para demonstrar a integração entre aplicações web e simulação robótica utilizando o simulador **Webots**. O sistema permite controlar um robô móvel por meio de uma interface acessível via navegador, estabelecendo uma comunicação entre o usuário e o controlador do robô.
+O **Scorpion** é um projeto desenvolvido com finalidade acadêmica para demonstrar a integração entre aplicações web, comunicação cliente-servidor e simulação robótica utilizando o simulador **Webots**.
 
-A arquitetura do projeto é composta por três componentes principais:
+O sistema permite controlar um robô diferencial por meio de qualquer navegador moderno, utilizando uma interface intuitiva baseada em joystick virtual.
 
-* Interface web desenvolvida em HTML e JavaScript;
-* Servidor HTTP desenvolvido em Python utilizando o framework Flask;
-* Controlador do robô implementado em C++ utilizando a API do Webots.
-
-O projeto foi desenvolvido com fins acadêmicos, servindo como apoio ao estudo de robótica móvel, programação orientada a objetos, comunicação cliente-servidor e integração entre diferentes tecnologias.
+A arquitetura foi desenvolvida priorizando simplicidade, organização e facilidade de expansão, tornando o projeto adequado para estudos de robótica móvel, programação web, comunicação entre processos e desenvolvimento de sistemas de teleoperação.
 
 ---
 
-## Funcionalidades
+# Principais Funcionalidades
 
-* Controle remoto do robô por meio de navegador web;
-* Movimento para frente;
-* Movimento para trás;
-* Rotação para a esquerda;
-* Rotação para a direita;
-* Parada imediata do robô;
-* Comunicação entre interface web e simulador;
-* Arquitetura modular e de fácil extensão.
+## Controle Manual
+
+* Controle por joystick virtual;
+* Movimento proporcional;
+* Controle independente de velocidade;
+* Compatível com mouse;
+* Compatível com dispositivos touch;
+* Cursor limitado ao interior do joystick;
+* Parada imediata do robô.
+
+## Gerenciamento de Rotas
+
+* Gravação de rotas;
+* Armazenamento em arquivos JSON;
+* Listagem de rotas;
+* Visualização das informações de cada rota;
+* Execução automática;
+* Execução em *thread* independente;
+* Interrupção da execução;
+* Renomeação de rotas;
+* Exclusão de rotas.
+
+## Comunicação
+
+* Interface Web;
+* Servidor Flask;
+* Comunicação com o controlador através de arquivo;
+* Atualização contínua dos comandos.
+
+## Acesso Remoto
+
+O sistema pode ser utilizado tanto em rede local quanto pela Internet utilizando **Cloudflare Tunnel**, sem necessidade de:
+
+* abertura de portas no roteador;
+* IP público;
+* IP fixo.
 
 ---
 
-## Arquitetura
+# Arquitetura
 
 ```text
-                    +----------------------+
-                    |      Navegador       |
-                    |   HTML / JavaScript  |
-                    +----------+-----------+
-                               |
-                           HTTP POST
-                               |
-                               v
-                    +----------------------+
-                    |    Servidor Flask    |
-                    +----------+-----------+
-                               |
-                         command.txt
-                               |
-                               v
-                    +----------------------+
-                    |  Controlador C++     |
-                    |      (Webots)        |
-                    +----------+-----------+
-                               |
-                               v
-                         Motores do Robô
+                   Navegador
+              (PC ou Smartphone)
+                      │
+                 HTTP / HTTPS
+                      │
+        Cloudflare Tunnel (opcional)
+                      │
+             +------------------+
+             |   Servidor Flask |
+             |    server.py     |
+             +--------+---------+
+                      │
+                command.txt
+                      │
+             +--------+---------+
+             | car_controller   |
+             |      Webots      |
+             +--------+---------+
+                      │
+                Robô Diferencial
 ```
 
 ---
 
-## Estrutura do Projeto
+# Estrutura do Projeto
 
 ```text
 Scorpion/
+│
 ├── controllers/
 │   └── car_controller/
 │       └── car_controller.cpp
 │
 ├── web/
 │   ├── index.html
+│   ├── style.css
 │   ├── script.js
 │   └── server.py
 │
-├── worlds/
+├── data/
 │   ├── command.txt
+│   └── rotas/
+│       ├── rota_001.json
+│       ├── rota_002.json
+│       └── ...
+│
+├── worlds/
 │   └── scorpion.wbt
 │
 └── README.md
@@ -82,74 +112,93 @@ Scorpion/
 
 ---
 
-## Tecnologias Utilizadas
+# Tecnologias Utilizadas
 
-| Tecnologia | Descrição                       |
-| ---------- | ------------------------------- |
-| C++        | Controlador do robô             |
-| Python     | Servidor da aplicação           |
-| Flask      | Framework para comunicação HTTP |
-| HTML5      | Interface do usuário            |
-| JavaScript | Envio dos comandos              |
-| Webots     | Ambiente de simulação robótica  |
-| Git        | Controle de versão              |
+| Tecnologia        | Finalidade                  |
+| ----------------- | --------------------------- |
+| C++               | Controlador do robô         |
+| Python            | Servidor da aplicação       |
+| Flask             | API HTTP                    |
+| HTML5             | Interface Web               |
+| CSS3              | Estilização                 |
+| JavaScript        | Controle da interface       |
+| JSON              | Armazenamento das rotas     |
+| Webots            | Simulação robótica          |
+| Cloudflare Tunnel | Acesso remoto pela Internet |
+| Git               | Controle de versão          |
 
 ---
 
-## Funcionamento
+# Funcionamento
 
-O sistema opera conforme o fluxo descrito a seguir:
+O fluxo de funcionamento do sistema é o seguinte:
 
 1. O usuário acessa a interface web.
-2. Um comando de movimentação é selecionado.
-3. O JavaScript envia uma requisição HTTP ao servidor Flask.
-4. O servidor grava o comando no arquivo `command.txt`.
-5. O controlador em C++ executado pelo Webots lê continuamente esse arquivo.
-6. O controlador interpreta o comando recebido.
-7. As velocidades dos motores são atualizadas.
-8. O robô executa o movimento correspondente.
+2. O joystick gera comandos de direção e velocidade.
+3. O JavaScript envia os comandos ao servidor Flask.
+4. O servidor grava os dados em `command.txt`.
+5. O controlador `car_controller.cpp` realiza a leitura contínua desse arquivo.
+6. O Webots atualiza as velocidades dos motores.
+7. O robô executa o movimento solicitado.
+
+Quando uma rota está em execução, o servidor envia automaticamente cada comando gravado respeitando os tempos originais da gravação.
 
 ---
 
-## Comandos Disponíveis
+# Formato das Rotas
 
-| Comando | Descrição                        |
-| ------- | -------------------------------- |
-| `F`     | Move o robô para frente          |
-| `B`     | Move o robô para trás            |
-| `L`     | Rotaciona o robô para a esquerda |
-| `R`     | Rotaciona o robô para a direita  |
-| `S`     | Interrompe o movimento           |
+Cada rota é armazenada em um arquivo JSON.
+
+Exemplo:
+
+```json
+{
+    "nome": "rota_001",
+    "data_criacao": "...",
+    "duracao": 5.48,
+    "quantidade_comandos": 92,
+    "comandos": [
+        {
+            "tempo": 0.00,
+            "x": 0.00,
+            "y": 1.00,
+            "velocidade": 50
+        }
+    ]
+}
+```
 
 ---
 
-## Requisitos
-
-Para executar o projeto são necessários:
+# Requisitos
 
 * Webots;
 * Python 3.10 ou superior;
 * Flask;
-* Compilador C++ compatível com o Webots;
+* Compilador C++ compatível com Webots;
 * Git.
+
+Para acesso remoto:
+
+* Cloudflared.
 
 ---
 
-## Instalação
+# Instalação
 
-### Clonar o repositório
+## Clonar o projeto
 
 ```bash
 git clone https://github.com/atila-lopes/projeto-scorpion.git
 ```
 
-### Acessar o diretório
+## Entrar na pasta
 
 ```bash
 cd Scorpion
 ```
 
-### Instalar as dependências
+## Instalar as dependências
 
 ```bash
 pip install flask
@@ -157,64 +206,134 @@ pip install flask
 
 ---
 
-## Execução
+# Execução
 
-### Iniciar o servidor
+## Iniciar o servidor
 
 ```bash
 cd web
 python server.py
 ```
 
-### Abrir a interface
+## Abrir a interface
 
-Acesse o seguinte endereço no navegador:
+Rede local:
 
 ```text
 http://localhost:5000
 ```
 
-### Executar a simulação
+ou
 
-1. Abra o arquivo do mundo (`.wbt`) no Webots.
-2. Inicie a simulação.
-3. Utilize a interface web para controlar o robô.
-
----
-
-## Organização dos Componentes
-
-### Interface Web
-
-Responsável por fornecer os controles de movimentação ao usuário e enviar os comandos ao servidor por meio de requisições HTTP.
-
-### Servidor Flask
-
-Recebe os comandos enviados pela interface e os grava no arquivo utilizado como meio de comunicação com o controlador do robô.
-
-### Controlador do Robô
-
-Executado pelo Webots, realiza a leitura contínua do arquivo de comandos e ajusta a velocidade dos motores conforme a instrução recebida.
+```text
+http://IP_DO_COMPUTADOR:5000
+```
 
 ---
 
-## Possíveis Extensões
+## Executar o Webots
 
-O projeto pode ser expandido com funcionalidades como:
-
-* Controle por teclado;
-* Controle por joystick;
-* Comunicação utilizando WebSocket;
-* Integração com ROS 2;
-* Controle proporcional de velocidade;
-* Monitoramento de sensores em tempo real;
-* Interface responsiva para dispositivos móveis;
-* Controle simultâneo de múltiplos robôs;
-* Registro de comandos e telemetria;
-* Comunicação direta por TCP/IP.
+1. Abrir o mundo `scorpion.wbt`;
+2. Iniciar a simulação;
+3. Controlar o robô pela interface web.
 
 ---
 
-## Licença
+# Acesso pela Internet
 
-Este projeto foi desenvolvido para fins acadêmicos e educacionais. Sua utilização é permitida para estudos, pesquisas e desenvolvimento de projetos derivados, desde que mantidos os devidos créditos aos autores.
+O Scorpion pode ser acessado remotamente utilizando o Cloudflare Tunnel.
+
+Após iniciar o servidor Flask, execute:
+
+```bash
+cloudflared tunnel --url http://localhost:5000
+```
+
+Será gerado um endereço semelhante a:
+
+```text
+https://xxxxxxxx.trycloudflare.com
+```
+
+Esse endereço poderá ser acessado de qualquer lugar pela Internet, permitindo controlar o robô sem alterar o código do projeto.
+
+---
+
+# Organização dos Componentes
+
+## Interface Web
+
+Responsável pela interação com o usuário.
+
+Funções:
+
+* joystick virtual;
+* controle de velocidade;
+* gerenciamento de rotas;
+* envio das requisições HTTP.
+
+---
+
+## Servidor Flask
+
+Responsável por:
+
+* receber comandos;
+* gravar `command.txt`;
+* gravar rotas;
+* executar rotas;
+* interromper execuções;
+* gerenciar arquivos JSON.
+
+---
+
+## Controlador C++
+
+Executado continuamente pelo Webots.
+
+Responsável por:
+
+* ler `command.txt`;
+* interpretar os comandos;
+* calcular as velocidades das rodas;
+* movimentar o robô.
+
+---
+
+# Objetivos Acadêmicos
+
+O projeto demonstra conceitos de:
+
+* Robótica móvel;
+* Teleoperação;
+* Comunicação cliente-servidor;
+* APIs HTTP;
+* Programação Web;
+* Programação em C++;
+* Programação em Python;
+* Integração entre linguagens;
+* Simulação robótica;
+* Controle de versão com Git.
+
+---
+
+# Possíveis Evoluções
+
+O projeto foi desenvolvido para permitir futuras expansões, como:
+
+* autenticação de usuários;
+* transmissão de vídeo em tempo real;
+* telemetria do robô;
+* monitoramento de sensores;
+* integração com Raspberry Pi;
+* controle de robô físico;
+* suporte a múltiplos robôs;
+* integração com ROS 2.
+
+---
+
+# Licença
+
+Este projeto foi desenvolvido para fins acadêmicos e educacionais.
+
+Sua utilização é permitida para estudos, pesquisas e desenvolvimento de trabalhos derivados, desde que sejam mantidos os devidos créditos aos autores.
