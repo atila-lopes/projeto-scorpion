@@ -1,175 +1,211 @@
-*{
+/* =========================================================
+   RESET
+========================================================= */
 
-margin:0;
-
-padding:0;
-
-box-sizing:border-box;
-
-touch-action:none;
-
-user-select:none;
-
-font-family:Arial;
-
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    touch-action: none;
+    user-select: none;
+    font-family: Arial, sans-serif;
 }
 
-body{
 
-background:#1d1f22;
+/* =========================================================
+   BODY
+========================================================= */
 
-color:white;
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
-display:flex;
+    min-height: 100vh;
 
-justify-content:center;
-
-align-items:center;
-
-height:100vh;
-
+    background: #1d1f22;
+    color: white;
 }
 
-#container{
 
-width:90%;
+/* =========================================================
+   CONTAINER
+========================================================= */
 
-max-width:900px;
+#container {
+    width: 90%;
+    max-width: 900px;
 
-padding:30px;
+    padding: 30px;
 
-background:#2c3035;
-
-border-radius:20px;
-
-box-shadow:0 0 30px black;
-
+    background: #2c3035;
+    border-radius: 20px;
+    box-shadow: 0 0 30px black;
 }
 
-h1{
 
-text-align:center;
+/* =========================================================
+   TÍTULOS
+========================================================= */
 
-margin-bottom:30px;
-
+h1 {
+    margin-bottom: 30px;
+    text-align: center;
 }
 
-#main{
-
-display:flex;
-
-justify-content:space-between;
-
-align-items:center;
-
+h2 {
+    margin-bottom: 20px;
+    text-align: center;
 }
 
-#left{
 
-flex:1;
+/* =========================================================
+   LAYOUT PRINCIPAL
+========================================================= */
 
-display:flex;
-
-justify-content:center;
-
+#main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
-#right{
+#left {
+    flex: 1;
 
-width:120px;
-
-display:flex;
-
-flex-direction:column;
-
-align-items:center;
-
-gap:20px;
-
+    display: flex;
+    justify-content: center;
 }
 
-button{
+#right {
+    width: 120px;
 
-width:70px;
-
-height:70px;
-
-font-size:32px;
-
-border:none;
-
-border-radius:50%;
-
-background:#1976D2;
-
-color:white;
-
-cursor:pointer;
-
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
 }
 
-button:hover{
 
-background:#0D47A1;
+/* =========================================================
+   BOTÕES CIRCULARES
+========================================================= */
 
+.botao-circular {
+    width: 70px;
+    height: 70px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #1976D2;
+    color: white;
+
+    font-size: 32px;
+    cursor: pointer;
 }
 
-#speedValue{
-
-font-size:26px;
-
-font-weight:bold;
-
+.botao-circular:hover {
+    background: #0D47A1;
 }
 
-#joystick{
 
-width:250px;
+/* =========================================================
+   BOTÕES DE AÇÃO
+========================================================= */
 
-height:250px;
+.botao-acao {
+    min-width: 150px;
+    padding: 12px 20px;
 
-border-radius:50%;
+    border: none;
+    border-radius: 10px;
 
-background:#444;
+    background: #1976D2;
+    color: white;
 
-position:relative;
-
-border:6px solid #666;
-
-overflow:hidden;
-
+    font-size: 18px;
+    cursor: pointer;
 }
 
-#stick{
-
-width:80px;
-
-height:80px;
-
-background:#03A9F4;
-
-border-radius:50%;
-
-position:absolute;
-
-left:85px;
-
-top:85px;
-
-transition:0.03s;
-
+.botao-acao:hover {
+    background: #0D47A1;
 }
 
-#info{
 
-margin-top:30px;
+/* =========================================================
+   VELOCIDADE
+========================================================= */
 
-text-align:center;
+#speedValue {
+    font-size: 26px;
+    font-weight: bold;
+}
 
-font-size:22px;
 
-display:flex;
+/* =========================================================
+   JOYSTICK
+========================================================= */
 
-justify-content:space-around;
+#joystick {
+    position: relative;
 
+    width: 250px;
+    height: 250px;
+
+    overflow: hidden;
+
+    border: 6px solid #666;
+    border-radius: 50%;
+
+    background: #444;
+}
+
+#stick {
+    position: absolute;
+
+    width: 80px;
+    height: 80px;
+
+    left: 85px;
+    top: 85px;
+
+    border-radius: 50%;
+
+    background: #03A9F4;
+
+    transition: 0.03s;
+}
+
+
+/* =========================================================
+   INFORMAÇÕES
+========================================================= */
+
+#info {
+    display: flex;
+    justify-content: space-around;
+
+    margin-top: 30px;
+
+    text-align: center;
+    font-size: 22px;
+}
+
+
+/* =========================================================
+   GERENCIAMENTO DE ROTAS
+========================================================= */
+
+#rotas {
+    margin-top: 40px;
+    padding-top: 30px;
+
+    border-top: 2px solid #444;
+}
+
+#controlesRotas {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
 }

@@ -11,9 +11,68 @@ const valorY = document.getElementById("yValue");
 const ultimoComando = document.getElementById("lastCommand");
 
 const valorVelocidade = document.getElementById("speedValue");
-const botaoMais = document.getElementById("plus");
-const botaoMenos = document.getElementById("minus");
 
+const botaoAumentarVelocidade =
+    document.getElementById("botaoAumentarVelocidade");
+
+const botaoDiminuirVelocidade =
+    document.getElementById("botaoDiminuirVelocidade");
+
+const botaoAprenderRota =
+    document.getElementById("botaoAprenderRota");
+
+const botaoFinalizarRota =
+    document.getElementById("botaoFinalizarRota");
+
+const listaRotas =
+    document.getElementById("listaRotas");
+
+const botaoExecutar =
+    document.getElementById(
+        "executarRota"
+    );
+
+botaoExecutar.onclick =
+    executarRota;
+
+const botaoRenomearRota =
+    document.getElementById(
+        "botaoRenomearRota"
+    );
+
+botaoRenomearRota.onclick =
+    renomearRota;
+
+const botaoExcluirRota =
+    document.getElementById(
+        "botaoExcluirRota"
+    );
+
+botaoExcluirRota.onclick =
+    excluirRota;
+
+listaRotas.onchange =
+    mostrarInformacoesRota;
+
+const nomeRota =
+    document.getElementById("nomeRota");
+
+const duracaoRota =
+    document.getElementById("duracaoRota");
+
+const comandosRota =
+    document.getElementById("comandosRota");
+
+const dataRota =
+    document.getElementById("dataRota");
+
+const botaoPararRota =
+    document.getElementById(
+        "botaoPararRota"
+    );
+
+botaoPararRota.onclick =
+    pararRota;
 
 //--------------------------------------
 // Configurações
@@ -42,8 +101,13 @@ let idPonteiro = null;
 // Controle de velocidade
 //--------------------------------------
 
-botaoMais.onclick = aumentarVelocidade;
-botaoMenos.onclick = diminuirVelocidade;
+botaoAumentarVelocidade.onclick = aumentarVelocidade;
+
+botaoDiminuirVelocidade.onclick = diminuirVelocidade;
+
+botaoAprenderRota.onclick = iniciarGravacaoRota;
+
+botaoFinalizarRota.onclick = finalizarGravacaoRota;
 
 function aumentarVelocidade() {
 
@@ -58,6 +122,216 @@ function diminuirVelocidade() {
     velocidade = Math.max(0, velocidade - 10);
 
     valorVelocidade.textContent = velocidade + "%";
+
+}
+
+async function iniciarGravacaoRota() {
+
+    ultimoComando.textContent =
+        "Gravando rota...";
+
+    await iniciarGravacaoServidor();
+
+}
+
+async function finalizarGravacaoRota() {
+
+    ultimoComando.textContent =
+        "Gravação finalizada.";
+
+    await finalizarGravacaoServidor();
+
+    await abrirRotas();
+
+}
+
+function atualizarListaRotas(rotas) {
+
+    listaRotas.innerHTML = "";
+
+    for (const rota of rotas) {
+
+        const opcao =
+            document.createElement("option");
+
+        opcao.value = rota;
+
+        opcao.textContent = rota;
+
+        listaRotas.appendChild(opcao);
+
+    }
+
+}
+
+async function executarRota() {
+
+    const rotaSelecionada =
+        listaRotas.value;
+
+    await fetch(
+
+        "/rota/executar",
+
+        {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type":
+                    "application/json"
+
+            },
+
+            body: JSON.stringify({
+
+                rota: rotaSelecionada
+
+            })
+
+        }
+
+    );
+
+}
+
+async function carregarRotasServidor() {
+
+    try {
+
+        const resposta =
+            await fetch("/rotas");
+
+        return await resposta.json();
+
+    }
+
+    catch (erro) {
+
+        console.log(erro);
+
+        return [];
+
+    }
+
+}
+
+async function renomearRota() {
+
+    const rotaAtual =
+        listaRotas.value;
+
+    const novoNome =
+        prompt("Novo nome da rota:");
+
+    if (novoNome == null)
+        return;
+
+    if (novoNome.trim() == "")
+        return;
+
+    await fetch("/rota/renomear", {
+
+        method: "POST",
+
+        headers: {
+
+            "Content-Type": "application/json"
+
+        },
+
+        body: JSON.stringify({
+
+            rota: rotaAtual,
+
+            novo_nome: novoNome
+
+        })
+
+    });
+
+    await abrirRotas();
+
+}
+
+async function abrirRotas() {
+
+    const rotas =
+        await carregarRotasServidor();
+
+    atualizarListaRotas(rotas);
+
+    if (rotas.length > 0)
+        await mostrarInformacoesRota();
+
+}
+
+async function excluirRota() {
+
+    const rota =
+        listaRotas.value;
+
+    if (!confirm("Excluir rota?"))
+        return;
+
+    await fetch("/rota/excluir", {
+
+        method: "POST",
+
+        headers: {
+
+            "Content-Type":
+                "application/json"
+
+        },
+
+        body: JSON.stringify({
+
+            rota: rota
+
+        })
+
+    });
+
+    await abrirRotas();
+
+}
+
+async function mostrarInformacoesRota() {
+
+    console.log(obterRotaSelecionada());
+
+    const rota =
+        obterRotaSelecionada();
+
+    const resposta =
+        await fetch(
+            "/rota?nome=" + rota
+        );
+
+    const dados =
+        await resposta.json();
+
+    nomeRota.textContent =
+        dados.nome;
+
+    duracaoRota.textContent =
+        dados.duracao + " s";
+
+    comandosRota.textContent =
+        dados.quantidade_comandos;
+
+    dataRota.textContent =
+        new Date(
+            dados.data_criacao
+        ).toLocaleString();
+
+}
+
+function obterRotaSelecionada() {
+
+    return listaRotas.value;
 
 }
 
@@ -95,6 +369,59 @@ async function enviarComando(x, y, velocidade) {
         console.log(erro);
 
     }
+
+}
+
+async function iniciarGravacaoServidor() {
+
+    try {
+
+        await fetch("/rota/iniciar", {
+
+            method: "POST"
+
+        });
+
+    }
+
+    catch (erro) {
+
+        console.log(erro);
+
+    }
+
+}
+
+
+async function finalizarGravacaoServidor() {
+
+    try {
+
+        await fetch("/rota/finalizar", {
+
+            method: "POST"
+
+        });
+
+    }
+
+    catch (erro) {
+
+        console.log(erro);
+
+    }
+
+}
+
+abrirRotas();
+
+async function pararRota() {
+
+    await fetch("/rota/parar", {
+
+        method: "POST"
+
+    });
 
 }
 
