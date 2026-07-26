@@ -51,6 +51,29 @@ const botaoExcluirRota =
 botaoExcluirRota.onclick =
     excluirRota;
 
+listaRotas.onchange =
+    mostrarInformacoesRota;
+
+const nomeRota =
+    document.getElementById("nomeRota");
+
+const duracaoRota =
+    document.getElementById("duracaoRota");
+
+const comandosRota =
+    document.getElementById("comandosRota");
+
+const dataRota =
+    document.getElementById("dataRota");
+
+const botaoPararRota =
+    document.getElementById(
+        "botaoPararRota"
+    );
+
+botaoPararRota.onclick =
+    pararRota;
+
 //--------------------------------------
 // Configurações
 //--------------------------------------
@@ -72,8 +95,6 @@ const RAIO_MAXIMO = CENTRO - RAIO_MANCHE;
 let velocidade = 100;
 
 let idPonteiro = null;
-
-let gravandoRota = false;
 
 
 //--------------------------------------
@@ -106,8 +127,6 @@ function diminuirVelocidade() {
 
 async function iniciarGravacaoRota() {
 
-    gravandoRota = true;
-
     ultimoComando.textContent =
         "Gravando rota...";
 
@@ -116,8 +135,6 @@ async function iniciarGravacaoRota() {
 }
 
 async function finalizarGravacaoRota() {
-
-    gravandoRota = false;
 
     ultimoComando.textContent =
         "Gravação finalizada.";
@@ -150,7 +167,7 @@ function atualizarListaRotas(rotas) {
 async function executarRota() {
 
     const rotaSelecionada =
-        obterRotaSelecionada();
+        listaRotas.value;
 
     await fetch(
 
@@ -200,16 +217,10 @@ async function carregarRotasServidor() {
 
 }
 
-function obterRotaSelecionada() {
-
-    return listaRotas.value;
-
-}
-
 async function renomearRota() {
 
     const rotaAtual =
-        obterRotaSelecionada();
+        listaRotas.value;
 
     const novoNome =
         prompt("Novo nome da rota:");
@@ -251,12 +262,15 @@ async function abrirRotas() {
 
     atualizarListaRotas(rotas);
 
+    if (rotas.length > 0)
+        await mostrarInformacoesRota();
+
 }
 
 async function excluirRota() {
 
     const rota =
-        obterRotaSelecionada();
+        listaRotas.value;
 
     if (!confirm("Excluir rota?"))
         return;
@@ -286,6 +300,8 @@ async function excluirRota() {
 
 async function mostrarInformacoesRota() {
 
+    console.log(obterRotaSelecionada());
+
     const rota =
         obterRotaSelecionada();
 
@@ -297,7 +313,25 @@ async function mostrarInformacoesRota() {
     const dados =
         await resposta.json();
 
-    console.log(dados);
+    nomeRota.textContent =
+        dados.nome;
+
+    duracaoRota.textContent =
+        dados.duracao + " s";
+
+    comandosRota.textContent =
+        dados.quantidade_comandos;
+
+    dataRota.textContent =
+        new Date(
+            dados.data_criacao
+        ).toLocaleString();
+
+}
+
+function obterRotaSelecionada() {
+
+    return listaRotas.value;
 
 }
 
@@ -380,6 +414,16 @@ async function finalizarGravacaoServidor() {
 }
 
 abrirRotas();
+
+async function pararRota() {
+
+    await fetch("/rota/parar", {
+
+        method: "POST"
+
+    });
+
+}
 
 
 //--------------------------------------

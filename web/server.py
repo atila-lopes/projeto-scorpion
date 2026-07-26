@@ -6,6 +6,7 @@ from flask import Flask
 from flask import request
 from flask import send_from_directory
 from datetime import datetime
+from threading import Thread
 import json
 import time
 import os
@@ -18,6 +19,8 @@ import os
 app = Flask(__name__)
 
 gravando_rota = False
+
+executando_rota = False
 
 comandos_rota = []
 
@@ -245,16 +248,9 @@ def finalizar_gravacao():
         "status": "ok"
     }
 
-@app.route("/rota/executar", methods=["POST"])
-def executar_rota():
-
-    dados = request.get_json()
-
-    nome_rota = dados["rota"]
+def executar_comandos(nome_rota):
 
     caminho = f"../data/rotas/{nome_rota}.json"
-
-    print("Executando:", nome_rota)
 
     with open(
         caminho,
@@ -269,6 +265,9 @@ def executar_rota():
     tempo_anterior = 0.0
 
     for comando in comandos:
+
+        if not executando_rota:
+            break
 
         tempo_atual = comando["tempo"]
 
@@ -300,6 +299,22 @@ def executar_rota():
 
     print("Rota executada.")
 
+@app.route("/rota/executar", methods=["POST"])
+def executar_rota():
+
+    nome_rota = request.get_json()["rota"]
+
+    print("Executando:", nome_rota)
+
+    global executando_rota
+
+    executando_rota = True
+
+    Thread(
+        target=executar_comandos,
+        args=(nome_rota,)
+    ).start()
+
     return {
         "status": "ok"
     }
@@ -321,6 +336,29 @@ def renomear_rota():
         caminho_antigo,
         caminho_novo
     )
+
+    with open(
+        caminho_novo,
+        "r",
+        encoding="utf-8"
+    ) as arquivo:
+
+        rota = json.load(arquivo)
+
+    rota["nome"] = novo_nome
+
+    with open(
+        caminho_novo,
+        "w",
+        encoding="utf-8"
+    ) as arquivo:
+
+        json.dump(
+            rota,
+            arquivo,
+            indent=4,
+            ensure_ascii=False
+        )
 
     print(
         "Rota renomeada:",
@@ -358,19 +396,28 @@ def excluir_rota():
 @app.route("/rota")
 def obter_rota():
 
-    nome_rota = request.args.get("nome")
-
-    caminho = (
-        f"../data/rotas/{nome_rota}.json"
-    )
+    nome = request.args["nome"]
 
     with open(
-        caminho,
+        f"../data/rotas/{nome}.json",
         "r",
         encoding="utf-8"
     ) as arquivo:
 
         return json.load(arquivo)
+
+@app.route("/rota/parar", methods=["POST"])
+def parar_rota():
+
+    global executando_rota
+
+    executando_rota = False
+
+    print("Execução interrompida.")
+
+    return {
+        "status": "ok"
+    }
 
 #--------------------------------------
 # Inicialização do servidor
